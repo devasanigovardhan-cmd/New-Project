@@ -1,2 +1,2 @@
-# New-Project
+# Financial Analytics
 git push a project
