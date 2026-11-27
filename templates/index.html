@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>FinTrack | Financial Analytics</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="logo">◈ Fin<span>Track</span></div>
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+            <button class="nav-link active" data-page="dashboard">
+                ◫ Dashboard
+            </button>
+            <button class="nav-link" data-page="transactions">
+                ⇄ Transactions
+            </button>
+            <button class="nav-link" data-page="analytics">
+                ◉ Analytics
+            </button>
+            <button class="nav-link" data-page="budgets">
+                ▣ Budgets
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="avatar">FT</div>
+            <div>
+                <strong>FinTrack User</strong>
+                <small>Personal Workspace</small>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <p class="subtitle">PERSONAL FINANCE MANAGER</p>
+                <h1 id="page-title">Financial Overview</h1>
+            </div>
+            <div class="header-actions">
+                <span class="date-label" id="today"></span>
+                <button class="btn primary"
+                        onclick="openTransactionModal()">
+                    + Add Transaction
+                </button>
+            </div>
+        </header>
+
+        <div id="message" class="message" hidden></div>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active">
+
+            <div class="welcome">
+                <div>
+                    <p>YOUR FINANCIAL WORKSPACE</p>
+                    <h2>Take control of your money.</h2>
+                    <span>Track, analyze and plan smarter.</span>
+                </div>
+                <div class="welcome-icon">₹</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <p>Total Income</p>
+                    <h2 id="total-income">₹0</h2>
+                    <span class="green">↗ Money received</span>
+                </div>
+                <div class="stat-card">
+                    <p>Total Expenses</p>
+                    <h2 id="total-expenses">₹0</h2>
+                    <span class="red">↘ Money spent</span>
+                </div>
+                <div class="stat-card">
+                    <p>Available Balance</p>
+                    <h2 id="balance">₹0</h2>
+                    <span>Income minus expenses</span>
+                </div>
+                <div class="stat-card">
+                    <p>Savings Rate</p>
+                    <h2 id="savings-rate">0%</h2>
+                    <span>Percentage of income retained</span>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Income vs Expenses</h3>
+                        <span>Monthly comparison</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Spending Breakdown</h3>
+                        <span>Current month</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Recent Transactions</h3>
+                    <button class="text-button"
+                            onclick="showPage('transactions')">
+                        View all
+                    </button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-transactions"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRANSACTIONS -->
+        <section id="transactions" class="page">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Transaction History</h3>
+                    <div class="toolbar">
+                        <button class="btn secondary"
+                                onclick="document.getElementById('csv-file').click()">
+                            ↑ Import CSV
+                        </button>
+                        <button class="btn secondary"
+                                onclick="window.location.href='/api/export'">
+                            ↓ Export CSV
+                        </button>
+                        <input type="file" id="csv-file"
+                               accept=".csv" hidden>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <input id="search" type="text"
+                           placeholder="Search transactions...">
+                    <select id="type-filter">
+                        <option value="All">All types</option>
+                        <option value="Income">Income</option>
+                        <option value="Expense">Expense</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-transactions"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section id="analytics" class="page">
+
+            <div class="stats">
+                <div class="stat-card">
+                    <p>This Month's Income</p>
+                    <h2 id="monthly-income">₹0</h2>
+                </div>
+                <div class="stat-card">
+                    <p>This Month's Expenses</p>
+                    <h2 id="monthly-expenses">₹0</h2>
+                </div>
+                <div class="stat-card">
+                    <p>Estimated Monthly Spending</p>
+                    <h2 id="prediction">₹0</h2>
+                    <span>Previous 3 completed months</span>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Monthly Spending Trend</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Category Analysis</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="analyticsCategoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Smart Financial Insights</h3>
+                <div id="insights" class="insights"></div>
+            </div>
+        </section>
+
+        <!-- BUDGETS -->
+        <section id="budgets" class="page">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Monthly Budget Planner</h3>
+                </div>
+                <p class="muted">
+                    Set monthly limits for your spending categories.
+                </p>
+
+                <form id="budget-form" class="budget-form">
+                    <select id="budget-category" required>
+                        <option value="">Select category</option>
+                        <option>Food</option>
+                        <option>Transport</option>
+                        <option>Shopping</option>
+                        <option>Education</option>
+                        <option>Bills</option>
+                        <option>Health</option>
+                        <option>Entertainment</option>
+                        <option>Other</option>
+                    </select>
+                    <input type="number" id="budget-amount"
+                           min="1" step="0.01"
+                           placeholder="Budget amount (₹)" required>
+                    <button class="btn primary" type="submit">
+                        Save Budget
+                    </button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3>Budget Performance</h3>
+                <div id="budget-list" class="budget-list"></div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- TRANSACTION MODAL -->
+<div class="modal-overlay" id="transaction-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modal-title">Add Transaction</h2>
+            <button class="close-btn"
+                    onclick="closeTransactionModal()">×</button>
+        </div>
+
+        <form id="transaction-form">
+            <input type="hidden" id="transaction-id">
+
+            <label>Transaction Type</label>
+            <select id="transaction-type" required>
+                <option value="Expense">Expense</option>
+                <option value="Income">Income</option>
+            </select>
+
+            <label>Date</label>
+            <input type="date" id="transaction-date" required>
+
+            <label>Category</label>
+            <select id="transaction-category" required>
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Shopping</option>
+                <option>Education</option>
+                <option>Bills</option>
+                <option>Health</option>
+                <option>Entertainment</option>
+                <option>Salary</option>
+                <option>Freelance</option>
+                <option>Other</option>
+            </select>
+
+            <label>Amount (₹)</label>
+            <input type="number" id="transaction-amount"
+                   min="0.01" step="0.01" required>
+
+            <label>Description</label>
+            <input type="text" id="transaction-description"
+                   maxlength="250"
+                   placeholder="What was this transaction for?">
+
+            <div class="modal-actions">
+                <button type="button" class="btn secondary"
+                        onclick="closeTransactionModal()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn primary">
+                    Save Transaction
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
